@@ -23,16 +23,19 @@ always @(posedge clk) begin
   if (ce_pix) begin
     hcount <= hcount + 9'd1;
     case (hcount)
-      16: hb <= 1'b0;
-      271: hb <= 1'b1;
+      // At the normal 8 clocks/pixel, gfx pixel x is sampled at hcount=x+1.
+      // Registered blanking therefore exposes counts 1..256 inclusive.
+      0: hb <= 1'b0;
+      256: hb <= 1'b1;
       (308 - $signed(hoffs)): hs <= 1'b0;
       (340 - $signed(hoffs)): hs <= 1'b1;
       (383): begin
         vcount <= vcount + 9'd1;
         hcount <= 9'b0;
         case (vcount)
-          15: vb <= 1'b0;
-          239: vb <= 1'b1;
+          // gfx reads the previous line buffer: counts 17..240 show rows 16..239.
+          16: vb <= 1'b0;
+          240: vb <= 1'b1;
           (249 - $signed(voffs)) : vs <= 1'b0;
           (252 - $signed(voffs)) : vs <= 1'b1;
           262: vcount <= 9'd0;

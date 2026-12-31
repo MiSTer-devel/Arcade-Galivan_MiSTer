@@ -71,8 +71,8 @@ always @(posedge clk) begin
   if (spram_wr) info[spram_addr] <= spram_din;
 end
 
-wire [8:0] vh = v_flip ? 256 - vv : vv;
-wire [8:0] hr = h_flip ? 256 - hh : hh;
+wire [8:0] vh = v_flip ? 9'd255 - vv : vv;
+wire [8:0] hr = h_flip ? 9'd255 - hh : hh;
 
 
 // line buffers
@@ -175,7 +175,7 @@ always @(posedge clk) begin
     end
 
     4'd4: begin
-      if (spx+sdxf > 128 && spx+sdxf < 256+128 && spr_lut_data != 4'hf) begin
+      if (spx+sdxf >= 128 && spx+sdxf < 256+128 && spr_lut_data != 4'hf) begin
         spbuf[{ vh[0], spxa+sdxf }] <= { (spr_lut_data[3] ? spr_bnk_data[3:2] : spr_bnk_data[1:0]), sp_color_code };
       end
 
